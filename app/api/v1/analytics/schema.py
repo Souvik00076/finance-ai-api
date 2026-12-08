@@ -41,6 +41,8 @@ class RecentExpenseItem(BaseModel):
     description: str
     date: str
     source: str
+    project_id: Optional[str] = None
+    project_name: Optional[str] = None
 
 
 class StatisticsResponse(BaseModel):

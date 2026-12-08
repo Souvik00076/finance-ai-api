@@ -9,6 +9,8 @@ from app.api.v1.auth.firebase.Auth import FirebaseAuth
 PROTECTED_ROUTES = [
     "/api/v1/settings",
     "/api/v1/analytics",
+    "/api/v1/projects",
+    "/api/v1/expenses",
 ]
 
 

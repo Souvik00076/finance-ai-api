@@ -6,6 +6,7 @@ from datetime import datetime, timezone, timedelta
 from app.dependencies import get_current_user
 from app.models.user import User
 from app.models.user_data import UserData
+from app.models.project import Project
 from app.schemas.common import ResponseModel
 from app.api.v1.analytics.totals import all_time_spend
 from app.api.v1.analytics.schema import (
@@ -293,6 +294,15 @@ async def recent_expenses(current_user: User = Depends(get_current_user)):
         {"chat_id": {"$in": chat_ids}}
     ).sort(-UserData.created_at_ms).limit(100).to_list()
 
+    # Project names for the badge on each expense.
+    project_ids = list({doc.project_id for doc in docs if doc.project_id})
+    project_names = {}
+    if project_ids:
+        projects = await Project.find(
+            {"_id": {"$in": project_ids}, "user_id": current_user.id}
+        ).to_list()
+        project_names = {p.id: p.name for p in projects}
+
     # Flatten: each item in each doc becomes a transaction entry
     result: List[RecentExpenseItem] = []
     for doc in docs:
@@ -307,6 +317,8 @@ async def recent_expenses(current_user: User = Depends(get_current_user)):
                 description=item.name,
                 date=date_str,
                 source=doc.source,
+                project_id=str(doc.project_id) if doc.project_id in project_names else None,
+                project_name=project_names.get(doc.project_id),
             ))
 
     # Trim to 100 in case multiple items per doc pushed us over

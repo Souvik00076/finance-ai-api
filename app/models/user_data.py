@@ -1,7 +1,7 @@
 from typing import Optional, List
 from datetime import datetime, timezone
 
-from beanie import Document
+from beanie import Document, PydanticObjectId
 from pydantic import BaseModel, Field
 
 
@@ -27,6 +27,7 @@ class UserData(Document):
     created_at_ms: int = Field(default_factory=_now_ms)
     categories: List[str] = Field(default_factory=list)
     items: List[Item] = Field(default_factory=list)
+    project_id: Optional[PydanticObjectId] = None  # at most one project per expense
 
     class Settings:
         name = "user_datas"
